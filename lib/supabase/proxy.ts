@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_PREFIXES = ['/auth', '/api', '/welcome']
+const PUBLIC_PREFIXES = ['/auth', '/api', '/welcome', '/deck']
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })

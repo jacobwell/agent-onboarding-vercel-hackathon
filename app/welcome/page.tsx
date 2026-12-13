@@ -9,6 +9,7 @@ import { ProofGrid } from '@/components/landing/proof-grid'
 import { FailForward } from '@/components/landing/fail-forward'
 import { ManagerOneOnOne } from '@/components/landing/manager-one-on-one'
 import { EyeShowcase } from '@/components/landing/eye-showcase'
+import { DemoVideo } from '@/components/landing/demo-video'
 
 export const metadata: Metadata = {
   title: 'Every agent deserves a first day',
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 }
 
 const NAV = [
+  { href: '#demo', label: 'Demo' },
   { href: '#how', label: 'How it works' },
   { href: '#retries', label: 'Retries' },
   { href: '#lab', label: 'Lab' },
@@ -88,6 +90,17 @@ export default function WelcomePage() {
               </dl>
             </div>
             <AgentBadge />
+          </div>
+        </section>
+
+        <section id="demo" className="scroll-mt-16 border-b">
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-20 md:py-28">
+            <SectionHead
+              eyebrow="Demo"
+              title="See it run in under a minute."
+              body="Real screens from a seeded 120-agent org. No mockups, no edits to the numbers."
+            />
+            <DemoVideo />
           </div>
         </section>
 
@@ -217,6 +230,9 @@ export default function WelcomePage() {
             Watch the demo
             <span className="sr-only"> (MP4 video, opens in a new tab)</span>
           </a>
+          <Link href="/deck" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Slide deck
+          </Link>
           <span className="font-mono text-xs">Hackathon build · 2026</span>
         </div>
       </footer>
