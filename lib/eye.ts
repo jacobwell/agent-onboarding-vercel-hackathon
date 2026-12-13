@@ -65,6 +65,7 @@ export type EyeData = {
   trend: { day: string; attempts: number; passRate: number; avgScore: number }[]
   grades: { grade: Grade; count: number }[]
   breakdown: Breakdown[]
+  heatmap: { roles: string[]; seniorities: string[]; cells: { role: string; seniority: string; agents: number; attempts: number; avgScore: number }[] }
   objectives: { id: string; avg: number; n: number }[]
   feed: FeedItem[]
   insights: { id: string; kind: 'risk' | 'win' | 'action'; headline: string; body: string; created_at: string }[]
@@ -80,6 +81,7 @@ type AgentRow = {
 }
 type AttemptRow = { id: string; agent_id: string; status: string; score: number | null; per_objective: Record<string, number> | null; finished_at: string | null }
 
+const SENIORITY_ORDER = ['intern', 'junior', 'mid', 'senior', 'staff', 'principal']
 const DAY = 86_400_000
 const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0)
 
@@ -195,6 +197,26 @@ export async function loadEye(orgId: string, filters: EyeFilters): Promise<EyeDa
     })
     .sort((a, b) => b.avgScore - a.avgScore)
 
+  const cellMap = new Map<string, { role: string; seniority: string; ids: Set<string> }>()
+  for (const a of agents) {
+    if (!a.role_family || !a.seniority) continue
+    const k = `${a.role_family}|${a.seniority}`
+    const cell = cellMap.get(k) ?? { role: a.role_family, seniority: a.seniority, ids: new Set<string>() }
+    cell.ids.add(a.id)
+    cellMap.set(k, cell)
+  }
+  const scoresByAgent = new Map<string, number[]>()
+  for (const a of attempts) scoresByAgent.set(a.agent_id, [...(scoresByAgent.get(a.agent_id) ?? []), Number(a.score)])
+  const heatCells = [...cellMap.values()].map((c) => {
+    const xs = [...c.ids].flatMap((id) => scoresByAgent.get(id) ?? [])
+    return { role: c.role, seniority: c.seniority, agents: c.ids.size, attempts: xs.length, avgScore: avg(xs) }
+  })
+  const heatmap = {
+    roles: [...new Set(heatCells.map((c) => c.role))].sort(),
+    seniorities: SENIORITY_ORDER.filter((s) => heatCells.some((c) => c.seniority === s)),
+    cells: heatCells,
+  }
+
   const objectiveScores = new Map<string, number[]>()
   for (const a of attempts) for (const [k, v] of Object.entries(a.per_objective ?? {})) objectiveScores.set(k, [...(objectiveScores.get(k) ?? []), v])
   const objectives = [...objectiveScores.entries()]
@@ -237,6 +259,7 @@ export async function loadEye(orgId: string, filters: EyeFilters): Promise<EyeDa
     trend,
     grades: (Object.keys(gradeCounts) as Grade[]).map((g) => ({ grade: g, count: gradeCounts[g] })),
     breakdown,
+    heatmap,
     objectives,
     feed,
     insights: (insightsRes.data ?? []) as EyeData['insights'],

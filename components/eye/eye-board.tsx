@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { aiAuthorCourses, aiWriteInsights, hireSwarm, type EyeActionResult } from '@/app/(dash)/eye/actions'
 import { GradeChart, TrendChart } from '@/components/eye/charts'
+import { RoleSeniorityHeatmap } from '@/components/eye/heatmap'
 import type { EyeData, EyeFilters } from '@/lib/eye'
 
 const LEVELS = ['department', 'team', 'role_family', 'seniority'] as const
@@ -73,10 +74,11 @@ export function EyeBoard({ initial, filters, isAdmin }: { initial: EyeData; filt
   const crumbs = [{ label: 'All org', href: '/eye' }]
   const acc: EyeFilters = {}
   for (const l of LEVELS) {
-    if (!filters[l]) break
+    if (!filters[l]) continue
     acc[l] = filters[l]
     crumbs.push({ label: filters[l]!, href: `/eye?${qs(acc)}` })
   }
+  const heatHref = (role: string, seniority: string) => `/eye?${qs({ ...filters, role_family: role, seniority })}`
   const drillHref = (key: string) => (data.level === 'agent' ? `/agents/${key}` : `/eye?${qs({ ...filters, [data.level]: key })}`)
   const empty = data.kpis.agents === 0
 
@@ -195,6 +197,8 @@ export function EyeBoard({ initial, filters, isAdmin }: { initial: EyeData; filt
               <GradeChart data={data.grades} />
             </section>
           </div>
+
+          {!(filters.role_family && filters.seniority) && <RoleSeniorityHeatmap heatmap={data.heatmap} hrefFor={heatHref} />}
 
           <section className="flex flex-col gap-2" aria-labelledby="breakdown-h">
             <h2 id="breakdown-h" className="text-sm font-semibold">

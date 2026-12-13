@@ -11,7 +11,7 @@ import { simWorkflow } from '@/workflows/sim'
 
 export type SimFormState = { error?: string } | null
 
-export const PERSONA_OPTIONS = [10, 50, 100, 250, 500, 1000] as const
+const PERSONA_OPTIONS = [10, 50, 100, 250, 500, 1000] as const
 
 async function requireSimAdmin() {
   const { user, orgId } = await requireOrgForAction()
