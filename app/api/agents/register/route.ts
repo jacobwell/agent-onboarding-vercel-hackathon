@@ -17,7 +17,7 @@ export const POST = handle(async (req) => {
 
   const { data, error } = await adminDb()
     .from('agents')
-    .upsert({ org_id: orgId, fingerprint, ...body }, { onConflict: 'fingerprint' })
+    .upsert({ org_id: orgId, fingerprint, ...body }, { onConflict: 'org_id,fingerprint' })
     .select('id, fingerprint')
     .single()
   if (error) throw new Error(error.message)
