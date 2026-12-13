@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/brain', label: 'Brain' },
   { href: '/drift', label: 'Drift' },
   { href: '/lab', label: 'Lab' },
+  { href: '/hr', label: 'HR' },
   { href: '/setup', label: 'Setup' },
 ]
 

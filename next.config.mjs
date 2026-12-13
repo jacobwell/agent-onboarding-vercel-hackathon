@@ -1,4 +1,5 @@
 import { withWorkflow } from 'workflow/next'
+import { withEve } from 'eve/next'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -24,4 +25,4 @@ const nextConfig = {
   },
 }
 
-export default withWorkflow(nextConfig)
+export default withEve(withWorkflow(nextConfig))

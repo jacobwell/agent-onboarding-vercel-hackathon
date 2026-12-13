@@ -5,6 +5,13 @@ minimumReleaseAgeExclude:
   - next
 
 allowBuilds:
+  '@mongodb-js/zstd': set this to true or false
   '@swc/core': true
   cbor-extract: true
   esbuild: true
+  node-liblzma: set this to true or false
+  sharp: false
+
+ignoredOptionalDependencies:
+  - "@mongodb-js/zstd"
+  - "node-liblzma"
