@@ -8,6 +8,7 @@ import { LabShowcase } from '@/components/landing/lab-showcase'
 import { ProofGrid } from '@/components/landing/proof-grid'
 import { FailForward } from '@/components/landing/fail-forward'
 import { ManagerOneOnOne } from '@/components/landing/manager-one-on-one'
+import { EyeShowcase } from '@/components/landing/eye-showcase'
 
 export const metadata: Metadata = {
   title: 'Every agent deserves a first day',
@@ -19,6 +20,7 @@ const NAV = [
   { href: '#how', label: 'How it works' },
   { href: '#retries', label: 'Retries' },
   { href: '#lab', label: 'Lab' },
+  { href: '#eye', label: 'Eye' },
   { href: '#product', label: 'Product' },
 ]
 
@@ -145,6 +147,17 @@ export default function WelcomePage() {
               </ul>
             </div>
             <LabShowcase />
+          </div>
+        </section>
+
+        <section id="eye" className="scroll-mt-16 border-b">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-20 md:py-28">
+            <SectionHead
+              eyebrow="Eye"
+              title="Every agent at once, down to a single slice."
+              body="Pass rates, grades, 1:1 ratings and PIPs for the whole swarm, sliced by department, role and seniority. Click a cell to see which slice is struggling and what the analyst agent would change."
+            />
+            <EyeShowcase />
           </div>
         </section>
 
