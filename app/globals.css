@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace;
+  --color-stale: var(--stale);
+  --color-stale-foreground: var(--stale-foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* Paper, ink, cobalt badge-blue, and amber reserved for drift / stale knowledge. */
+:root {
+  color-scheme: light;
+  --background: oklch(0.982 0.003 250);
+  --foreground: oklch(0.22 0.02 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 260);
+  --primary: oklch(0.47 0.16 258);
+  --primary-foreground: oklch(0.985 0.003 250);
+  --secondary: oklch(0.95 0.006 250);
+  --secondary-foreground: oklch(0.22 0.02 260);
+  --muted: oklch(0.945 0.006 250);
+  --muted-foreground: oklch(0.5 0.015 260);
+  --accent: oklch(0.945 0.02 258);
+  --accent-foreground: oklch(0.3 0.1 258);
+  --stale: oklch(0.8 0.14 78);
+  --stale-foreground: oklch(0.32 0.07 60);
+  --destructive: oklch(0.56 0.2 27);
+  --border: oklch(0.9 0.008 250);
+  --input: oklch(0.88 0.008 250);
+  --ring: oklch(0.47 0.16 258);
+  --radius: 0.375rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Heatmap: a cell whose certification was just revoked by drift fades from cobalt to amber. */
+@keyframes stale-in {
+  from {
+    background-color: var(--primary);
+  }
+  to {
+    background-color: var(--stale);
+  }
+}
+
+.cell-stale {
+  background-color: var(--stale);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    oklch(1 0 0 / 0.35) 4px 6px
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell-stale-fresh {
+    animation: stale-in 1.6s ease-out 0.3s both;
+  }
+}
