@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, Download, FileImage, FileText, Presentation } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, FileImage, FileText, MonitorPlay, Presentation } from 'lucide-react'
+import { DECK_SLIDES } from '@/lib/deck'
 
 export const metadata: Metadata = {
   title: 'Slide deck · FirstDay',
@@ -32,17 +33,6 @@ const DOWNLOADS = [
   },
 ] as const
 
-const SLIDES = [
-  'Title: Every agent deserves a first day.',
-  'The problem: new agents know everything except how your team works.',
-  'How it works: Brain, Course, Exam, Certificate.',
-  'Fail forward: every quiz ends with a manager 1:1.',
-  'Eye: role by seniority heatmap of 120 agents.',
-  'Lab: an A/B test where Tone Shift beats control by 14 points.',
-  'Proof: first-pass acceptance 43% to 92%, questions 4 to 0.5, 30% fewer tokens.',
-  'Try it: type 0000 to enter a seeded workspace.',
-]
-
 export default function DeckPage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -71,7 +61,7 @@ export default function DeckPage() {
           </p>
         </div>
 
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {DOWNLOADS.map(({ href, file, label, detail, Icon }) => (
             <li key={href}>
               <a
@@ -96,6 +86,21 @@ export default function DeckPage() {
               </a>
             </li>
           ))}
+          <li>
+            <Link
+              href="/deck/play"
+              className="group flex h-full flex-col gap-6 rounded-xl border border-primary bg-primary p-6 text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:p-8"
+            >
+              <span className="flex items-center justify-between">
+                <MonitorPlay aria-hidden className="size-8" />
+                <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="flex flex-col gap-1">
+                <span className="text-2xl font-semibold tracking-tight md:text-3xl">Play</span>
+                <span className="font-mono text-xs opacity-80">In browser · arrow keys · fullscreen</span>
+              </span>
+            </Link>
+          </li>
         </ul>
 
         <section aria-labelledby="slides-heading" className="flex flex-col gap-6">
@@ -103,7 +108,7 @@ export default function DeckPage() {
             All slides
           </h2>
           <ol className="grid gap-6 sm:grid-cols-2">
-            {SLIDES.map((alt, i) => (
+            {DECK_SLIDES.map((alt, i) => (
               <li key={alt} className="flex flex-col gap-2">
                 <a
                   href={`/deck/slides/slide-${i + 1}.png`}
