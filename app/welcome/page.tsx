@@ -208,7 +208,16 @@ export default function WelcomePage() {
             FirstDay
           </span>
           <span>Onboarding, certification, and retraining for AI agents.</span>
-          <span className="ml-auto font-mono text-xs">Hackathon build · 2026</span>
+          <a
+            href="/demo.mp4"
+            target="_blank"
+            rel="noopener"
+            className="ml-auto font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            Watch the demo
+            <span className="sr-only"> (MP4 video, opens in a new tab)</span>
+          </a>
+          <span className="font-mono text-xs">Hackathon build · 2026</span>
         </div>
       </footer>
     </div>
