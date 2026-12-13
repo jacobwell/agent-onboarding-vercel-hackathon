@@ -6,7 +6,7 @@ import { DECK_SLIDES } from '@/lib/deck'
 
 export const metadata: Metadata = {
   title: 'Slide deck · FirstDay',
-  description: 'The FirstDay pitch deck: 8 slides as PDF, PNG images, or PowerPoint.',
+  description: 'The FirstDay pitch deck: 9 slides as PDF, PNG images, or PowerPoint.',
 }
 
 const DOWNLOADS = [
@@ -14,21 +14,21 @@ const DOWNLOADS = [
     href: '/deck/firstday-deck.pdf',
     file: 'firstday-deck.pdf',
     label: 'PDF',
-    detail: '8 pages · 16:9 · 1.7 MB',
+    detail: '9 pages · 16:9 · 2.0 MB',
     Icon: FileText,
   },
   {
     href: '/deck/firstday-deck-png.zip',
     file: 'firstday-deck-png.zip',
     label: 'PNG',
-    detail: '8 images · 2560×1440 · ZIP · 1.7 MB',
+    detail: '9 images · 2560×1440 · ZIP · 2.0 MB',
     Icon: FileImage,
   },
   {
     href: '/deck/firstday-deck.pptx',
     file: 'firstday-deck.pptx',
     label: 'PowerPoint',
-    detail: '8 slides · speaker notes · 2.0 MB',
+    detail: '9 slides · speaker notes · 2.3 MB',
     Icon: Presentation,
   },
 ] as const
@@ -55,7 +55,7 @@ export default function DeckPage() {
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12 md:py-16">
         <div className="flex max-w-2xl flex-col gap-4">
           <p className="font-mono text-xs font-medium uppercase tracking-widest text-primary">Slide deck</p>
-          <h1 className="text-balance text-4xl font-semibold tracking-tighter md:text-6xl">The FirstDay pitch, in eight slides.</h1>
+          <h1 className="text-balance text-4xl font-semibold tracking-tighter md:text-6xl">The FirstDay pitch, in nine slides.</h1>
           <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
             Problem, how it works, the 1:1 loop, Eye, Lab, and the numbers. Pick a format.
           </p>

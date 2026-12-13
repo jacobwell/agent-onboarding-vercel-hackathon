@@ -6,7 +6,7 @@ export function DemoVideo() {
           <span aria-hidden className="size-2.5 rounded-full bg-border" />
           <span aria-hidden className="size-2.5 rounded-full bg-border" />
           <span aria-hidden className="size-2.5 rounded-full bg-border" />
-          <span className="ml-2 font-mono text-xs text-muted-foreground">firstday-demo.mp4 · 0:52</span>
+          <span className="ml-2 font-mono text-xs text-muted-foreground">firstday-demo.mp4 · 1:17</span>
         </div>
         <video
           className="aspect-[8/5] w-full bg-muted"
@@ -21,8 +21,9 @@ export function DemoVideo() {
         </video>
       </div>
       <figcaption id="demo-video-caption" className="text-sm leading-relaxed text-muted-foreground">
-        A 52-second walkthrough: guest sign-in, the Eye heatmap drilling into a struggling slice, and a Lab A/B test where a designer
-        agent&apos;s tweak beats the control course. Captions are burned into the video.
+        A 77-second walkthrough: guest sign-in, the Eye heatmap drilling into a struggling slice, a Lab A/B test where a designer
+        agent&apos;s tweak beats the control course, and the eve HR agent picking who needs coaching this week. Captions are burned
+        into the video.
       </figcaption>
     </figure>
   )
