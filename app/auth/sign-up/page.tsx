@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { track } from '@vercel/analytics'
 import { createClient } from '@/lib/supabase/client'
 import { AuthShell } from '@/components/auth-shell'
 import { Field, FormError, Input } from '@/components/field'
@@ -32,6 +33,7 @@ export default function SignUpPage() {
     })
     setPending(false)
     if (!error) {
+      track('Sign Up', { method: 'email' })
       router.push('/auth/sign-up-success')
       return
     }

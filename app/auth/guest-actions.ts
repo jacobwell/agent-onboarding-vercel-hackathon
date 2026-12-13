@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { track } from '@vercel/analytics/server'
 import { createClient } from '@/lib/supabase/server'
 import { adminDb } from '@/lib/supabase/admin'
 import { seedDemoData } from '@/lib/demo-seed'
@@ -37,9 +38,11 @@ async function ensureGuestOrg(userId: string, code: string) {
 
 export async function enterWorkspace(_: EnterState, formData: FormData): Promise<EnterState> {
   const raw = String(formData.get('code') ?? '').trim()
-  const code = formData.get('mode') === 'go' || !raw ? generateGuestCode() : normalizeGuestCode(raw)
+  const generated = formData.get('mode') === 'go' || !raw
+  const code = generated ? generateGuestCode() : normalizeGuestCode(raw)
   if (!code) return { error: 'Use 4 to 32 letters, numbers or dashes.' }
 
+  let isNewUser = false
   try {
     const creds = guestCredentials(code)
     const supabase = await createClient()
@@ -52,6 +55,7 @@ export async function enterWorkspace(_: EnterState, formData: FormData): Promise
         user_metadata: { guest_code: code },
       })
       if (createError && createError.code !== 'email_exists') throw createError
+      isNewUser = !createError
       ;({ data, error } = await supabase.auth.signInWithPassword(creds))
     }
     if (error?.status === 429) return { error: 'Too many attempts. Wait a minute and try again.' }
@@ -61,6 +65,13 @@ export async function enterWorkspace(_: EnterState, formData: FormData): Promise
   } catch (e) {
     console.error('[firstday] guest entry failed', e)
     return { error: 'Could not open that workspace. Try again.' }
+  }
+
+  if (isNewUser) {
+    // Analytics must never block entry, so failures are only logged.
+    await track('Sign Up', { method: generated ? 'one_click' : 'guest_id' }).catch((e) =>
+      console.error('[firstday] sign-up tracking failed', e),
+    )
   }
 
   ;(await cookies()).set(GUEST_COOKIE, code, {
