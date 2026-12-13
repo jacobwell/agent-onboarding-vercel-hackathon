@@ -73,6 +73,73 @@ export async function startSimulation(_prev: SimFormState, formData: FormData): 
   redirect(`/lab/${runId}`)
 }
 
+const variantSchema = z.object({
+  scenario: z.string().min(1).max(40),
+  variants: z.coerce.number().int().min(2).max(4),
+  persona_count: z.coerce.number().int().refine((n) => [10, 50, 100].includes(n), 'Pick a cohort size'),
+})
+
+/** Parallel micro-variance A/B: control + N single-change rewrites, each simulated as its own run. */
+export async function startVariantTest(_prev: SimFormState, formData: FormData): Promise<SimFormState> {
+  try {
+    const { user, orgId } = await requireSimAdmin()
+    const parsed = variantSchema.safeParse(Object.fromEntries(formData))
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' }
+    const { scenario, variants, persona_count } = parsed.data
+    const s = getScenario(scenario)
+    if (!s) return { error: 'Unknown scenario' }
+
+    const { count } = await adminDb()
+      .from('sim_runs')
+      .select('id', { count: 'exact', head: true })
+      .eq('org_id', orgId)
+      .in('status', ['queued', 'running'])
+    if ((count ?? 0) > 0) return { error: 'Wait for running simulations to finish before starting a variant test.' }
+
+    const { proposeVariants, applyVariant } = await import('@/lib/ai-author')
+    const proposals = await proposeVariants({ title: s.title, task: s.task, source_md: s.source_md }, variants)
+    if (!proposals.length) return { error: 'The variant designer returned nothing. Try again.' }
+    const docs = await Promise.all(proposals.map((p) => applyVariant(s.source_md, p.note)))
+
+    const group = crypto.randomUUID()
+    const arms = [
+      { label: 'Control', note: 'Original document, unchanged.', source_md: s.source_md },
+      ...proposals.map((p, i) => ({ label: p.label.slice(0, 24), note: p.note.slice(0, 300), source_md: docs[i] || s.source_md })),
+    ]
+    const { data: runs, error } = await adminDb()
+      .from('sim_runs')
+      .insert(
+        arms.map((a) => ({
+          org_id: orgId,
+          created_by: user.id,
+          scenario_slug: s.slug,
+          title: `${s.title} · ${a.label}`,
+          task: s.task,
+          source_md: a.source_md,
+          objectives: s.objectives,
+          persona_count,
+          rounds: 1,
+          variant_group: group,
+          variant_label: a.label,
+          variant_note: a.note,
+        })),
+      )
+      .select('id')
+    if (error || !runs) return { error: 'Could not create the variant runs' }
+
+    await Promise.all(
+      runs.map(async (r) => {
+        const wf = await start(simWorkflow, [r.id, persona_count, 1])
+        await adminDb().from('sim_runs').update({ workflow_run_id: wf.runId }).eq('id', r.id)
+      }),
+    )
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Something went wrong' }
+  }
+  revalidatePath('/lab')
+  redirect('/lab#variants')
+}
+
 export async function cancelSimulation(runId: string) {
   const { orgId } = await requireSimAdmin()
   const id = z.string().uuid().parse(runId)
