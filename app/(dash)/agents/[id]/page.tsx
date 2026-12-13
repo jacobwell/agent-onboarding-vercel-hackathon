@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { requireOrg } from '@/lib/auth'
 import { loadArchetypes, pct, relTime } from '@/lib/dashboard'
 import { Empty, PageHeader, Section } from '@/components/dash/shell'
+import { ManagerCheckins, PipBanner, type CheckinMessage, type CheckinRow, type PipRow } from '@/components/dash/manager-checkins'
 
 type Statement = {
   object?: { id?: string; definition?: { name?: Record<string, string> } }
@@ -31,6 +32,26 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
   if (!agent) notFound()
   const now = Date.now()
 
+  const [checkinsRes, pipRes] = await Promise.all([
+    supabase
+      .from('manager_checkins')
+      .select('id, passed, score, status, rating, summary, strengths, growth, created_at')
+      .eq('agent_id', id)
+      .order('created_at', { ascending: false })
+      .limit(10),
+    supabase.from('pips').select('id, status, reason, goals, ratings, created_at, resolution').eq('agent_id', id).eq('status', 'active').maybeSingle(),
+  ])
+  const checkins = (checkinsRes.data ?? []) as CheckinRow[]
+  const { data: messages } = checkins.length
+    ? await supabase
+        .from('checkin_messages')
+        .select('checkin_id, role, text, created_at')
+        .in('checkin_id', checkins.map((c) => c.id))
+        .order('created_at', { ascending: true })
+    : { data: [] }
+  const rated = checkins.filter((c) => c.rating)
+  const avgRating = rated.length ? rated.reduce((a, c) => a + (c.rating ?? 0), 0) / rated.length : null
+
   return (
     <>
       <PageHeader title={agent.board_profile} description={`${agent.harness} · ${agent.model} · registered ${relTime(agent.created_at)}`}>
@@ -38,6 +59,19 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
           ← All agents
         </Link>
       </PageHeader>
+
+      {pipRes.data && <PipBanner pip={pipRes.data as PipRow} />}
+
+      <Section
+        title="Manager 1:1s"
+        description={
+          avgRating
+            ? `After every quiz the manager agent debriefs, answers questions, and rates learning. Average ${avgRating.toFixed(1)} / 5 over ${rated.length}.`
+            : 'After every quiz the manager agent debriefs, answers questions, and rates learning.'
+        }
+      >
+        <ManagerCheckins checkins={checkins} messages={(messages ?? []) as CheckinMessage[]} />
+      </Section>
 
       <Section title="Certifications">
         {certsRes.data?.length ? (

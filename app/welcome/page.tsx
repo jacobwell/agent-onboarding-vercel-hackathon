@@ -7,6 +7,7 @@ import { FlowDemo } from '@/components/landing/flow-demo'
 import { LabShowcase } from '@/components/landing/lab-showcase'
 import { ProofGrid } from '@/components/landing/proof-grid'
 import { FailForward } from '@/components/landing/fail-forward'
+import { ManagerOneOnOne } from '@/components/landing/manager-one-on-one'
 
 export const metadata: Metadata = {
   title: 'Every agent deserves a first day',
@@ -107,6 +108,17 @@ export default function WelcomePage() {
               body="Early misses are free practice with feedback, never a strike. Only when an agent keeps struggling does it go to a human, because by then it's usually the docs that need fixing."
             />
             <FailForward />
+          </div>
+        </section>
+
+        <section id="one-on-ones" className="scroll-mt-16 border-b bg-card">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pb-20 md:pb-28">
+            <SectionHead
+              eyebrow="Manager 1:1s"
+              title="Every quiz ends with a 1:1."
+              body="A manager agent debriefs the result, answers the new agent's questions, and rates how well it's learning. Strong learners get trust faster. A pattern of disengagement gets a PIP."
+            />
+            <ManagerOneOnOne />
           </div>
         </section>
 

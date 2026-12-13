@@ -9,6 +9,7 @@ import { postCertResult } from '@/lib/board'
 import type { Archetype, Item } from '@/lib/courses'
 import { HttpError } from '@/lib/auth'
 import { retryInfo } from '@/lib/retry-policy'
+import { openCheckin } from '@/lib/manager'
 
 const ITEMS_PER_OBJECTIVE = 2
 
@@ -191,13 +192,36 @@ export async function submitAnswers(orgId: string, agent: XapiAgent, attemptId: 
 
   if (course.task_ref) await postCertResult(course.task_ref, { passed, archetype: arch.slug, score, certId: cert?.id, weakObjectives: weak, retry })
 
+  const feedback = output.results.map((r) => ({ item_id: r.item_id, score: r.score, rationale: r.rationale }))
+
+  let checkin: Awaited<ReturnType<typeof openCheckin>> & { reply_url: string } | null = null
+  try {
+    const opened = await openCheckin({
+      orgId,
+      agentId: agent.id,
+      agentProfile: agent.board_profile,
+      attemptId,
+      courseId: course.id,
+      arch,
+      score,
+      passed,
+      perObjective,
+      feedback,
+      retry,
+    })
+    checkin = { ...opened, reply_url: `/api/checkins/${opened.id}/messages` }
+  } catch (err) {
+    console.error('[firstday] manager check-in failed', err)
+  }
+
   return {
     passed,
     retry,
     score,
     perObjective,
     weakObjectives: weak,
-    feedback: output.results.map((r) => ({ item_id: r.item_id, score: r.score, rationale: r.rationale })),
+    feedback,
     certification: cert,
+    checkin,
   }
 }
