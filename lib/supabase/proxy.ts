@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_PREFIXES = ['/auth', '/api']
+const PUBLIC_PREFIXES = ['/auth', '/api', '/welcome']
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -31,7 +31,7 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname
   if (!user && !PUBLIC_PREFIXES.some((p) => path.startsWith(p))) {
     const url = request.nextUrl.clone()
-    url.pathname = '/auth/login'
+    url.pathname = path === '/' ? '/welcome' : '/auth/login'
     return NextResponse.redirect(url)
   }
 

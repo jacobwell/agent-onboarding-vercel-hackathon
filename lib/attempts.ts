@@ -8,9 +8,26 @@ import { emit, activity, type XapiAgent } from '@/lib/xapi'
 import { postCertResult } from '@/lib/board'
 import type { Archetype, Item } from '@/lib/courses'
 import { HttpError } from '@/lib/auth'
+import { retryInfo } from '@/lib/retry-policy'
 
 const ITEMS_PER_OBJECTIVE = 2
-const MAX_ATTEMPTS = 3
+
+async function failuresSinceLastPass(agentId: string, courseId: string) {
+  const db = adminDb()
+  const { data: lastPass } = await db
+    .from('attempts')
+    .select('finished_at')
+    .eq('agent_id', agentId)
+    .eq('course_id', courseId)
+    .eq('status', 'passed')
+    .order('finished_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  let q = db.from('attempts').select('id', { count: 'exact', head: true }).eq('agent_id', agentId).eq('course_id', courseId).eq('status', 'failed')
+  if (lastPass?.finished_at) q = q.gt('finished_at', lastPass.finished_at)
+  const { count } = await q
+  return count ?? 0
+}
 
 type CourseRow = {
   id: string
@@ -36,8 +53,8 @@ export async function startAttempt(orgId: string, agent: XapiAgent, courseId: st
   const db = adminDb()
   const course = await loadCourse(orgId, courseId)
 
-  const { count } = await db.from('attempts').select('id', { count: 'exact', head: true }).eq('agent_id', agent.id).eq('course_id', courseId).neq('status', 'in_progress')
-  if ((count ?? 0) >= MAX_ATTEMPTS) throw new HttpError(429, 'Attempt limit reached; escalate to the lead')
+  const retry = retryInfo(await failuresSinceLastPass(agent.id, courseId))
+  if (retry.phase === 'hr_review') throw new HttpError(423, retry.message)
 
   const seed = `${agent.id}:${courseId}:${Date.now()}:${randomToken(8)}`
   const items: Item[] = []
@@ -56,6 +73,7 @@ export async function startAttempt(orgId: string, agent: XapiAgent, courseId: st
 
   return {
     attemptId: data.id as string,
+    retry,
     items: items.map(({ id, objective_id, kind, prompt }) => ({ id, objective_id, kind, prompt })),
   }
 }
@@ -169,10 +187,13 @@ export async function submitAnswers(orgId: string, agent: XapiAgent, attemptId: 
     await emit({ orgId, agent, verb: 'failed', objectId: archActivity, objectName: arch.slug, result: { success: false, score: { scaled: score } }, extensions: ext })
   }
 
-  if (course.task_ref) await postCertResult(course.task_ref, { passed, archetype: arch.slug, score, certId: cert?.id, weakObjectives: weak })
+  const retry = passed ? null : retryInfo(await failuresSinceLastPass(agent.id, course.id))
+
+  if (course.task_ref) await postCertResult(course.task_ref, { passed, archetype: arch.slug, score, certId: cert?.id, weakObjectives: weak, retry })
 
   return {
     passed,
+    retry,
     score,
     perObjective,
     weakObjectives: weak,

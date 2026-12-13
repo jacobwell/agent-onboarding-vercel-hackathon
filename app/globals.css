@@ -92,3 +92,26 @@
     animation: stale-in 1.6s ease-out 0.3s both;
   }
 }
+
+/* Landing: faint ruled-paper grid behind the hero, and the bar fill animations used by the mocks. */
+.bg-ruled {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--border) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center top;
+}
+
+@keyframes grow {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-['] { animation: none !important; }
+}

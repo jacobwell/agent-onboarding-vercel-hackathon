@@ -1,4 +1,5 @@
 import 'server-only'
+import type { RetryInfo } from '@/lib/retry-policy'
 
 /**
  * Board is optional for local development: every call is best-effort and returns null
@@ -33,16 +34,19 @@ export async function postCertResult(taskRef: string, input: {
   score: number
   certId?: string
   weakObjectives?: string[]
+  retry?: RetryInfo | null
 }) {
   try {
     const team = await handle()
     if (!team) return null
     const pct = Math.round(input.score * 100)
+    const phase = input.retry?.phase ?? 'practice'
     const text = input.passed
       ? `FirstDay: certified for \`${input.archetype}\` (${pct}%). Cert \`${input.certId}\`.\n\n\`\`\`json firstday.cert\n${JSON.stringify({ cert_id: input.certId, archetype: input.archetype, score: input.score })}\n\`\`\``
-      : `FirstDay: not yet certified for \`${input.archetype}\` (${pct}%). Weak areas: ${(input.weakObjectives ?? []).join(', ') || 'n/a'}. Remediation queued.`
+      : `FirstDay: still learning \`${input.archetype}\` (${pct}%). Weak areas: ${(input.weakObjectives ?? []).join(', ') || 'n/a'}. ${input.retry?.message ?? ''}`.trim()
+    const label = input.passed ? 'certified' : phase === 'hr_review' ? 'hr-review' : phase === 'coached' ? 'coached' : 'learning'
     await team.reply(taskRef, text)
-    await team.label(taskRef, { set: { firstday: input.passed ? 'certified' : 'blocked' } })
+    await team.label(taskRef, { set: { firstday: label } })
     return true
   } catch (err) {
     console.warn('[firstday] postCertResult failed', (err as Error).message)
