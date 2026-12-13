@@ -9,6 +9,7 @@ import { CreateOrgForm } from '@/components/setup/create-org-form'
 import { CreateKeyForm } from '@/components/setup/create-key-form'
 import { CodeBlock } from '@/components/setup/code-block'
 import { revokeApiKey } from '@/app/actions'
+import { displayIdentity } from '@/lib/guest'
 
 export const metadata: Metadata = { title: 'Setup' }
 
@@ -73,7 +74,7 @@ curl -s "$FIRSTDAY_URL/api/courses" -H "Authorization: Bearer $FIRSTDAY_KEY" \\
 # then POST /api/attempts {"course_id": …} and /api/attempts/:id/answers`
 
   return (
-    <DashShell orgName={org.name} email={user.email ?? ''}>
+    <DashShell orgName={org.name} email={displayIdentity(user)}>
       <PageHeader title="Setup" description={`Connect workers on #${org.board_channel}. Each worker registers once, then calls the gate before every task.`} />
 
       <Section title="API keys" description="Keys authenticate your workers. They're shown once when created and stored only as a hash.">
