@@ -3,12 +3,14 @@ import { requireOrg } from '@/lib/auth'
 import { loadArchetypes, pct, relTime } from '@/lib/dashboard'
 import { Empty, PageHeader, Section } from '@/components/dash/shell'
 import { CohortTable, type CohortStats } from '@/components/dash/cohort-table'
+import { ClearDemoData, LoadDemoData } from '@/components/dash/demo-data'
+import { hasDemoData } from '@/lib/demo-seed'
 
 export default async function OverviewPage() {
   const { supabase, org } = await requireOrg()
   const nowIso = new Date().toISOString()
 
-  const [agents, activeCerts, runs, drift, sources, archetypes, attempts] = await Promise.all([
+  const [agents, activeCerts, runs, drift, sources, archetypes, attempts, demoLoaded] = await Promise.all([
     supabase.from('agents').select('id', { count: 'exact', head: true }),
     supabase.from('certifications').select('id', { count: 'exact', head: true }).is('revoked_at', null).gt('expires_at', nowIso),
     supabase
@@ -24,6 +26,7 @@ export default async function OverviewPage() {
     supabase.from('brain_sources').select('id, title'),
     loadArchetypes(supabase),
     supabase.from('attempts').select('course_id, status, courses(archetype_id)').neq('status', 'started').limit(2000),
+    hasDemoData(org.id),
   ])
 
   const cohorts = (['cold', 'certified'] as const).map((cohort): CohortStats => {
@@ -63,7 +66,11 @@ export default async function OverviewPage() {
       <PageHeader
         title={org.name}
         description={`Workers on #${org.board_channel} get a first day before they claim work: a course built from your Brain, an exam graded by a different model, and a certificate the gate checks.`}
-      />
+      >
+        {demoLoaded && <ClearDemoData />}
+      </PageHeader>
+
+      {!agents.count && <LoadDemoData />}
 
       <dl className="grid grid-cols-2 overflow-hidden rounded-lg border bg-card md:grid-cols-4">
         {stats.map((s, i) => (

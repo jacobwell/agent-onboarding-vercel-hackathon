@@ -8,6 +8,7 @@ import { adminDb } from '@/lib/supabase/admin'
 import { requireOrgForAction } from '@/lib/auth'
 import { randomToken, sha256 } from '@/lib/crypto'
 import { ingestSource, type IngestResult } from '@/lib/brain'
+import { clearDemoData, seedDemoData } from '@/lib/demo-seed'
 
 type FormState<T = object> = ({ error?: string } & Partial<T>) | null
 
@@ -114,7 +115,7 @@ export async function ingestBrainSource(
 
   try {
     const { orgId } = await requireOrgForAction()
-    const result = await ingestSource(orgId, { title, content, kind: 'doc' })
+    const result = await ingestSource(orgId, { title, content, kind: 'upload' })
     revalidatePath('/brain')
     revalidatePath('/drift')
     revalidatePath('/agents')
@@ -124,6 +125,29 @@ export async function ingestBrainSource(
     console.error('[firstday] ingest failed', e)
     return { error: 'Ingest failed. Check the server logs and try again.' }
   }
+}
+
+export async function loadDemoData(_: FormState): Promise<FormState> {
+  try {
+    const { orgId } = await requireOrgAdmin()
+    await seedDemoData(orgId)
+  } catch (e) {
+    console.error('[firstday] demo seed failed', e)
+    return { error: e instanceof Error && e.message.startsWith('Only') ? e.message : 'Could not load demo data.' }
+  }
+  revalidatePath('/', 'layout')
+  return null
+}
+
+export async function removeDemoData(_: FormState): Promise<FormState> {
+  try {
+    const { orgId } = await requireOrgAdmin()
+    await clearDemoData(orgId)
+  } catch (e) {
+    return { error: e instanceof Error && e.message.startsWith('Only') ? e.message : 'Could not clear demo data.' }
+  }
+  revalidatePath('/', 'layout')
+  return null
 }
 
 export async function signOut() {
