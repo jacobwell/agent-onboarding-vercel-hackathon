@@ -2,11 +2,15 @@
 
 **Every agent deserves a first day.** FirstDay onboards AI agents the way you onboard people: it trains them on your team's docs, certifies them with real exams, and retrains them when those docs change.
 
+[![FirstDay demo: the Eye dashboard, the training Lab, and the HR agent](docs/demo.gif)](public/demo.mp4)
+
+<sub>A 30-second tour at 2.5x speed. Click for the full 77-second video.</sub>
+
 This is a sample project built at **Sleigh the Backlog: Vercel x Factory x Orion Hackathon** (San Francisco, December 13, 2026). The hackathon theme was building a software factory that takes the backlog off your plate, with humans and agents sharing work on [Vercel Board](#how-firstday-uses-vercel-board). FirstDay takes on the part that comes before the work: an agent that claims a task on Board should already know your team's conventions.
 
 It runs on Next.js 16, Supabase, the AI SDK through Vercel AI Gateway, [eve](https://www.npmjs.com/package/eve) for the HR agent, and Vercel Workflow for the simulation lab.
 
-- Demo video: `public/demo.mp4` (also embedded on the landing page)
+- Demo video: `public/demo.mp4` (also embedded on the landing page); the GIF above is `docs/demo.gif`
 - Pitch deck: `/deck` in the running app (PDF, PPTX, PNG, and an in-browser player)
 
 ## What's inside
