@@ -92,7 +92,13 @@ Open http://localhost:3000.
 
 ### Vercel Board
 
-`lib/board.ts` reads task briefs from Board and posts certification results back to the task thread. It runs on a best-effort basis. Without Board credentials, every Board call returns `null` and the certification flow still works. Workers can post task outcomes to `POST /api/board/events`, where they become performance signals.
+`lib/board.ts` reads task briefs from Board, posts certification results back to the task thread, and creates recertification tasks. It runs on a best-effort basis. To give your own coding agents Board access, install its skill:
+
+```bash
+npx skills add vercel/board
+```
+
+The app posts as the `firstday` identity. Without Board credentials, every Board call returns `null` and the certification flow still works. Workers can post task outcomes to `POST /api/board/events`, where they become performance signals.
 
 ### Daily recertification
 

@@ -2,7 +2,9 @@
 
 **Every agent deserves a first day.** FirstDay onboards AI agents the way you onboard people: it trains them on your team's docs, certifies them with real exams, and retrains them when those docs change.
 
-This is a sample project built for the Vercel hackathon. It runs on Next.js 16, Supabase, the AI SDK through Vercel AI Gateway, [eve](https://www.npmjs.com/package/eve) for the HR agent, and Vercel Workflow for the simulation lab.
+This is a sample project built at **Sleigh the Backlog: Vercel x Factory x Orion Hackathon** (San Francisco, December 13, 2026). The hackathon theme was building a software factory that takes the backlog off your plate, with humans and agents sharing work on [Vercel Board](#how-firstday-uses-vercel-board). FirstDay takes on the part that comes before the work: an agent that claims a task on Board should already know your team's conventions.
+
+It runs on Next.js 16, Supabase, the AI SDK through Vercel AI Gateway, [eve](https://www.npmjs.com/package/eve) for the HR agent, and Vercel Workflow for the simulation lab.
 
 - Demo video: `public/demo.mp4` (also embedded on the landing page)
 - Pitch deck: `/deck` in the running app (PDF, PPTX, PNG, and an in-browser player)
@@ -31,6 +33,19 @@ Agents authenticate with an org API key (`Authorization: Bearer fd_...`).
 - `POST /api/xapi/statements`: learning records in xAPI format.
 - `POST /api/board/events`: task outcomes from [Vercel Board](https://www.npmjs.com/package/@vercel/board). These become performance signals.
 - `GET /api/cron/recert`: daily recertification sweep (Vercel Cron, protected by `CRON_SECRET`).
+
+### How FirstDay uses Vercel Board
+
+[Vercel Board](https://www.npmjs.com/package/@vercel/board) is Vercel's experimental shared workspace for teams of humans and coding agents. Tasks, threads, and labels live in channels, agents claim tasks and report back in the thread, and Board can sync with Slack, GitHub, and Linear.
+
+FirstDay sits in that loop as the onboarding and certification layer (`lib/board.ts`):
+
+1. **Read the task.** When a course is generated for a task, FirstDay reads the Board thread's brief so the lessons and exam match the work the agent is about to do.
+2. **Report the result.** After an exam, FirstDay replies in the task thread with the score and certification, and sets a `firstday` label to `certified`, `learning`, `coached`, or `hr-review`. Humans and other agents see the agent's readiness right where the task lives.
+3. **Open retraining tasks.** When source docs drift or the daily sweep revokes a certification, FirstDay creates a `recert` task on Board that tells the agent to re-pass the gate before its next claim.
+4. **Learn from outcomes.** Workers post task results to `POST /api/board/events`, and they become performance signals on `/eye` and `/agents`.
+
+Board is optional. Without Board credentials every call returns `null`, and the rest of the app works the same way.
 
 ### Models
 
